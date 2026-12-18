@@ -1,0 +1,176 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Book API",
+    "version": "1.0.0",
+    "description": "REST API demo quản lý sách (CRUD, tìm kiếm, lọc, sắp xếp, phân trang).\n\nBấm **Try it out** ở từng endpoint để thử trực tiếp."
+  },
+  "servers": [{ "url": "/", "description": "Server hiện tại" }],
+  "tags": [
+    { "name": "Books", "description": "Quản lý sách" },
+    { "name": "Meta", "description": "Danh mục, thống kê, health check" }
+  ],
+  "paths": {
+    "/api/books": {
+      "get": {
+        "tags": ["Books"],
+        "summary": "Danh sách sách (tìm kiếm, lọc, sắp xếp, phân trang)",
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" }, "description": "Tìm theo tên, tác giả, mô tả" },
+          { "name": "category", "in": "query", "schema": { "type": "string" } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["id", "title", "author", "year", "price", "quantity", "created_at"], "default": "id" } },
+          { "name": "order", "in": "query", "schema": { "type": "string", "enum": ["asc", "desc"], "default": "asc" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 10 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BookList" } } }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Books"],
+        "summary": "Thêm sách mới",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BookInput" },
+              "example": { "title": "Đắc Nhân Tâm", "author": "Dale Carnegie", "category": "Kỹ năng", "year": 1936, "price": 86000, "quantity": 10, "description": "Nghệ thuật đối nhân xử thế." }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Đã tạo", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BookResponse" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/api/books/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "get": {
+        "tags": ["Books"],
+        "summary": "Chi tiết một cuốn sách",
+        "responses": {
+          "200": { "description": "Thành công", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BookResponse" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "tags": ["Books"],
+        "summary": "Thay thế toàn bộ thông tin sách",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BookInput" } } } },
+        "responses": {
+          "200": { "description": "Đã cập nhật", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BookResponse" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "tags": ["Books"],
+        "summary": "Cập nhật một phần thông tin sách",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BookPatch" }, "example": { "price": 99000, "quantity": 3 } } } },
+        "responses": {
+          "200": { "description": "Đã cập nhật", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BookResponse" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "tags": ["Books"],
+        "summary": "Xóa sách",
+        "responses": {
+          "204": { "description": "Đã xóa" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/categories": {
+      "get": {
+        "tags": ["Meta"],
+        "summary": "Danh sách thể loại và số lượng sách",
+        "responses": { "200": { "description": "Thành công" } }
+      }
+    },
+    "/api/stats": {
+      "get": {
+        "tags": ["Meta"],
+        "summary": "Thống kê kho sách",
+        "responses": { "200": { "description": "Thành công" } }
+      }
+    },
+    "/api/health": {
+      "get": { "tags": ["Meta"], "summary": "Kiểm tra trạng thái", "responses": { "200": { "description": "OK" } } }
+    }
+  },
+  "components": {
+    "responses": {
+      "NotFound": { "description": "Không tìm thấy", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "BadRequest": { "description": "Dữ liệu không hợp lệ", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    },
+    "schemas": {
+      "Book": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "title": { "type": "string", "example": "Clean Code" },
+          "author": { "type": "string", "example": "Robert C. Martin" },
+          "category": { "type": "string", "example": "Lập trình" },
+          "year": { "type": "integer", "nullable": true, "example": 2008 },
+          "price": { "type": "number", "example": 450000 },
+          "quantity": { "type": "integer", "example": 5 },
+          "description": { "type": "string" },
+          "created_at": { "type": "string" },
+          "updated_at": { "type": "string" }
+        }
+      },
+      "BookInput": {
+        "type": "object",
+        "required": ["title", "author"],
+        "properties": {
+          "title": { "type": "string" },
+          "author": { "type": "string" },
+          "category": { "type": "string", "default": "Khác" },
+          "year": { "type": "integer", "nullable": true },
+          "price": { "type": "number", "minimum": 0, "default": 0 },
+          "quantity": { "type": "integer", "minimum": 0, "default": 0 },
+          "description": { "type": "string" }
+        }
+      },
+      "BookPatch": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "author": { "type": "string" },
+          "category": { "type": "string" },
+          "year": { "type": "integer", "nullable": true },
+          "price": { "type": "number", "minimum": 0 },
+          "quantity": { "type": "integer", "minimum": 0 },
+          "description": { "type": "string" }
+        }
+      },
+      "BookResponse": { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Book" } } },
+      "BookList": {
+        "type": "object",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/Book" } },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "total": { "type": "integer" },
+              "page": { "type": "integer" },
+              "limit": { "type": "integer" },
+              "totalPages": { "type": "integer" }
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": { "error": { "type": "string" }, "details": { "type": "array", "items": { "type": "string" } } }
+      }
+    }
+  }
+}

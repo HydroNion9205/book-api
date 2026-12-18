@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quản lý sách</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">📚 Quản lý sách</div>
+    <nav>
+      <a href="/docs/" target="_blank" rel="noopener">API Docs (Swagger)</a>
+      <a href="/api/books" target="_blank" rel="noopener">/api/books</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="stats" id="stats"></section>
+
+    <section class="toolbar">
+      <input id="search" type="search" placeholder="Tìm theo tên, tác giả, mô tả…" />
+      <select id="category"><option value="">Tất cả thể loại</option></select>
+      <select id="sort">
+        <option value="id|desc">Mới nhất</option>
+        <option value="title|asc">Tên A → Z</option>
+        <option value="price|asc">Giá tăng dần</option>
+        <option value="price|desc">Giá giảm dần</option>
+        <option value="year|desc">Năm xuất bản</option>
+      </select>
+      <button id="btn-add" class="primary">+ Thêm sách</button>
+    </section>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Tên sách</th><th>Tác giả</th><th>Thể loại</th><th>Năm</th><th class="num">Giá</th><th class="num">SL</th><th></th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" class="empty" hidden>Không có sách nào phù hợp.</p>
+    </div>
+
+    <div class="pager">
+      <button id="prev">‹ Trước</button>
+      <span id="page-info"></span>
+      <button id="next">Sau ›</button>
+    </div>
+  </main>
+
+  <dialog id="dlg">
+    <form id="form" method="dialog">
+      <h2 id="dlg-title">Thêm sách</h2>
+      <input type="hidden" name="id" />
+      <label>Tên sách *<input name="title" required /></label>
+      <label>Tác giả *<input name="author" required /></label>
+      <div class="grid">
+        <label>Thể loại<input name="category" list="cat-list" placeholder="Khác" /></label>
+        <label>Năm xuất bản<input name="year" type="number" min="0" /></label>
+        <label>Giá (VND)<input name="price" type="number" min="0" step="1000" value="0" /></label>
+        <label>Số lượng<input name="quantity" type="number" min="0" value="0" /></label>
+      </div>
+      <datalist id="cat-list"></datalist>
+      <label>Mô tả<textarea name="description" rows="3"></textarea></label>
+      <p id="form-error" class="error" hidden></p>
+      <div class="actions">
+        <button type="button" id="cancel">Hủy</button>
+        <button type="submit" class="primary">Lưu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
