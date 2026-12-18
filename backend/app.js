@@ -1,3 +1,5 @@
+const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const swaggerUi = require('swagger-ui-express');
@@ -127,7 +129,11 @@ app.use(
   swaggerUi.serve,
   swaggerUi.setup(openapi, { customSiteTitle: 'Book API - Tài liệu & Thử nghiệm', swaggerOptions: { persistAuthorization: true } })
 );
-app.get('/', (_req, res) => res.redirect('/docs'));
+
+// Chạy không cần Docker/nginx: nếu có thư mục ../frontend thì backend phục vụ luôn giao diện web
+const frontendDir = path.join(__dirname, '..', 'frontend');
+if (fs.existsSync(path.join(frontendDir, 'index.html'))) app.use(express.static(frontendDir));
+else app.get('/', (_req, res) => res.redirect('/docs'));
 
 // ---------- Error handling ----------
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Endpoint không tồn tại' }));

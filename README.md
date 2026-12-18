@@ -47,9 +47,12 @@ curl -X DELETE http://localhost:8080/api/books/1
 ## Chạy không cần Docker
 
 ```bash
-cd backend && npm install && npm start     # http://localhost:3000/docs
-npm test                                   # chạy test API
+cd backend
+npm install
+npm start      # Giao diện web: http://localhost:3000/   ·   Swagger UI: http://localhost:3000/docs
+npm test       # chạy test API
 ```
+Khi chạy kiểu này, backend tự phục vụ luôn thư mục `frontend/` nên không cần nginx.
 Cần Node.js >= 22.13 (dùng `node:sqlite` có sẵn, không cần biên dịch native).
 
 ## Cấu trúc
@@ -60,3 +63,10 @@ book-api/
 ├── backend/    # Express API, SQLite, openapi.json, test.js, Dockerfile
 └── frontend/   # index.html, style.css, app.js, nginx.conf, Dockerfile
 ```
+
+## Chạy trên GitHub Codespaces (không cần cài gì)
+1. Đưa toàn bộ thư mục này lên một repo GitHub (nhớ có `.devcontainer/`).
+2. Nút **Code → Codespaces → Create codespace on main**.
+3. Đợi dựng xong, server tự chạy. Mở tab **PORTS**, bấm biểu tượng quả địa cầu ở cổng 3000:
+   `/` là giao diện web, `/docs` là Swagger UI.
+Nếu server chưa tự chạy: `cd backend && npm start`. Nếu Node < 22.13: `nvm install 22 && nvm use 22`.
